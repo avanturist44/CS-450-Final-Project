@@ -1,0 +1,38 @@
+seed: 0
+output_dir: outputs
+
+data:
+  root: data/ptb-xl
+  cache_dir: data/cache
+  sampling_rate: 100
+  train_folds: [1, 2, 3, 4, 5, 6, 7, 8]
+  val_fold: 9
+  test_fold: 10
+  classes: [NORM, MI, STTC, CD, HYP]
+
+noise:
+  root: data/nstdb
+  types: [bw, ma, em]
+  snr_db: [24, 18, 12, 6, 0]
+  seed: 1234
+
+text:
+  encoder: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  batch_size: 64
+
+model:
+  embed_dim: 256
+  proj_dim: 128
+
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0001
+  contrastive_weight: 0.5
+  temperature: 0.07
+  num_workers: 2
+
+eval:
+  seeds: [0, 1, 2]
+  min_test_support: 10
