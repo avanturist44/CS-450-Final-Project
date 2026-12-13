@@ -64,7 +64,7 @@ def fit_normalizer(train_signals):
 def load_cache(cache_dir):
     cache_dir = Path(cache_dir)
     norm = np.load(cache_dir / "norm.npz")
-    return {
+    cache = {
         "signals": np.load(cache_dir / "signals.npy", mmap_mode="r"),
         "labels": np.load(cache_dir / "labels.npy"),
         "split": dict(np.load(cache_dir / "split.npz")),
@@ -72,6 +72,10 @@ def load_cache(cache_dir):
         "std": norm["std"],
         "meta": pd.read_csv(cache_dir / "meta.csv", index_col="ecg_id"),
     }
+    if (cache_dir / "text_emb.npy").exists():
+        cache["text_emb"] = np.load(cache_dir / "text_emb.npy")
+        cache["report_ids"] = np.load(cache_dir / "report_ids.npy")
+    return cache
 
 
 class ECGDataset(Dataset):

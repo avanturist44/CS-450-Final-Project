@@ -20,6 +20,7 @@ src/noise.py              adds recorded noise at a chosen SNR
 src/text.py               report cleaning and text embeddings
 src/models.py             CNN encoder, classifier, projection layers
 src/losses.py             contrastive loss
+src/metrics.py            thresholds, macro-F1, AUROC, per-class recall
 src/train.py
 src/eval.py
 ```
@@ -53,9 +54,17 @@ python -m src.train --model aligned --seed 0
 python -m src.eval
 ```
 
-`prepare` only has to run once. Checkpoints are saved to `outputs/checkpoints/`. `eval` writes `outputs/results.csv` and the figures in `outputs/figures/`.
+`prepare` only has to run once. It skips anything already in `data/cache`; pass `--force` to rebuild. `train` keeps the epoch with the best validation AUROC, picks one decision threshold per class on the validation fold, and saves both to `outputs/checkpoints/`, with a per-epoch log in `outputs/logs/`. `eval` scores every checkpoint it finds on the clean test fold and on each noise condition, and writes `outputs/results.csv`.
 
 Every command reads `configs/default.yaml` unless you pass `--config`.
+
+## Reports
+
+The reports are mostly German, with some English and a little Swedish, so they are embedded as they are with a frozen multilingual sentence encoder (`paraphrase-multilingual-MiniLM-L12-v2`) and never translated. The encoder runs once in `prepare` and its output is cached.
+
+Before embedding, each report is lowercased and stripped of the ECG machine's sign-off line and of annotator edit notes. Reports with no content ("trace only requested" or empty) are treated as missing, and those ECGs are left out of the contrastive loss. Many ECGs share the exact same report text, so each distinct text gets an id that the loss uses to avoid treating identical reports as mismatches.
+
+Only training-fold reports are ever read during training.
 
 ## Noise
 
