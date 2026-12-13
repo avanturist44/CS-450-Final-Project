@@ -13,7 +13,8 @@ data:
 noise:
   root: data/nstdb
   types: [bw, ma, em]
-  snr_db: [24, 18, 12, 6, 0]
+  ma_highpass_hz: 1.0
+  snr_db: [24, 18, 12, 6, 0, -6]
   seed: 1234
 
 text:

@@ -57,6 +57,14 @@ python -m src.eval
 
 Every command reads `configs/default.yaml` unless you pass `--config`.
 
+## Noise
+
+Noise is added to the test ECGs only, in mV, before normalization. Each lead gets its own random 10 second piece of a noise record, scaled so that the lead's signal-to-noise ratio hits the target. SNR here is plain power over the 10 second window with the mean removed, at 100 Hz. It is not the QRS-based definition used by PhysioNet's `nst` tool, so the dB values are not directly comparable with that.
+
+The noise records are resampled from 360 to 100 Hz with an anti-aliasing filter. The muscle record is also high-passed at 1 Hz, because most of its power is slow drift and it would otherwise repeat the baseline wander condition. The `all` condition mixes the three types at equal power.
+
+The same seed is used at every noise level, so both models see identical noisy ECGs and only the noise strength changes between levels.
+
 ## Splits
 
 We use the folds that ship with PTB-XL: 1-8 for training, 9 for validation, 10 for testing. Patients never appear in more than one fold.
