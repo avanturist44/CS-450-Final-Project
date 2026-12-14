@@ -54,8 +54,12 @@ class ECGClassifier(nn.Module):
         self.ecg_proj = None
         self.text_proj = None
         if text_dim is not None:
+            # put the random state back afterwards so both models start from the
+            # same encoder weights and then see the same batches in the same order
+            state = torch.get_rng_state()
             self.ecg_proj = nn.Linear(embed_dim, proj_dim)
             self.text_proj = nn.Linear(text_dim, proj_dim)
+            torch.set_rng_state(state)
 
     def forward(self, x, text_emb=None):
         h = self.encoder(x)

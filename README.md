@@ -2,12 +2,26 @@
 
 CS 450 final project, Fall 2026.
 
-We train the same 1D CNN on PTB-XL in two ways and compare how each peroforms when noise is added to the test ECGs:
+We train the same 1D CNN on PTB-XL in two ways and compare how each performs when noise is added to the test ECGs:
 
 - **baseline**: ECG only, trained with a classification loss
 - **aligned**: the same network, trained with the classification loss plus a contrastive loss that pulls each ECG toward the embedding of its own report
 
 Reports are used during training only. At test time both models predict from the ECG alone.
+
+For a given seed the two models start from the same encoder weights and see the same batches in the same order, so the extra loss term is the only difference between them. The aligned model's loss is the classification loss plus `contrastive_weight` times a symmetric contrastive loss with a fixed temperature (both set in the config).
+
+## What the final report covers
+
+The report evaluates the baseline only: the ECG-only CNN on the clean test fold and under 24 noise conditions. To reproduce those numbers:
+
+```
+python -m src.prepare
+for s in 0 1 2; do python -m src.train --model baseline --seed $s; done
+python -m src.eval --models baseline
+```
+
+The report's tables use seed 0. The aligned model is implemented (`--model aligned`) but was not trained or evaluated for the report. Comparing the two under the same noise conditions is the next step.
 
 ## Layout
 
